@@ -1,0 +1,40 @@
+# ApplyFirst crawler — runs every 2 hours and after every push to main.
+#
+# Required secret: DATABASE_URL (the same managed Postgres the website uses).
+# The crawler creates the schema and seeds the source list on first run.
+# No accounts or credentials are created by this workflow.
+
+name: Crawl jobs
+
+on:
+  schedule:
+    # Every 2 hours, at :15 past the hour (staggered off the top of the hour).
+    - cron: '15 */2 * * *'
+  workflow_dispatch:
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: crawler/package-lock.json
+
+      - name: Install crawler dependencies
+        working-directory: crawler
+        run: npm ci
+
+      - name: Run crawl
+        working-directory: crawler
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          LOCATION_SCOPE: US
+          WINDOW_DAYS: '2'
+        run: npm run crawl
