@@ -25,10 +25,13 @@ export function postedLabel(job: JobLike, now: Date = new Date()): string {
 
 /** Short date for metadata, e.g. "Nov 11, 2026". */
 export function shortDate(d: string | Date): string {
+  // Pin to a US timezone: the server runs in UTC, so without this an
+  // evening-Pacific first-seen time renders as tomorrow's date.
   return new Date(d).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    timeZone: 'America/Los_Angeles',
   });
 }
 

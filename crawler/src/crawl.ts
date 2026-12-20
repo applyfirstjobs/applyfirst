@@ -14,7 +14,7 @@
  */
 
 import { config } from './config.js';
-import { jobSlug, markSourceCrawled, purgeStale, upsertJob } from './db.js';
+import { deleteJob, jobSlug, markSourceCrawled, purgeStale, upsertJob } from './db.js';
 import { fetchAshby } from './fetchers/ashby.js';
 import { fetchGreenhouse } from './fetchers/greenhouse.js';
 import { fetchLever } from './fetchers/lever.js';
@@ -96,6 +96,9 @@ async function crawlSource(source: Source, cutoff: Date): Promise<SourceCrawlRes
     const job = normalize(source, raw);
     if (!job) {
       result.skippedLocation += 1;
+      // Out of scope now (e.g. non-US): drop any row stored before the
+      // filter caught it, rather than waiting for the window purge.
+      await deleteJob(source.id, raw.externalId);
       continue;
     }
 

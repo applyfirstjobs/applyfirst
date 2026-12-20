@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import JobDetail from '../../../components/JobDetail';
 import { getJobBySlug } from '../../../lib/jobs';
-import { htmlToText, shortDate } from '../../../lib/format';
+import { htmlToText } from '../../../lib/format';
 
 export const revalidate = 600;
 
@@ -91,10 +91,6 @@ export default async function JobPage({ params, searchParams }: Props) {
         <Link href={backHref} className="back-btn">
           ← Back to search results
         </Link>
-        <p style={{ color: '#6b7280', fontSize: 13, margin: '16px 0 0' }}>
-          Posted {shortDate(job.first_posted_at)}
-          {job.first_posted_estimated ? ' (first seen — employer does not publish a posted date)' : ''}
-        </p>
         <JobDetail job={job} />
         <Link href={backHref} className="back-btn">
           ← Back to search results

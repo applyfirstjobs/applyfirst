@@ -136,6 +136,16 @@ export async function upsertJob(job: NormalizedJob): Promise<'inserted' | 'updat
   return res.rows[0]?.inserted ? 'inserted' : 'updated';
 }
 
+/** Remove a job that is now definitively out of scope (e.g. non-US
+ *  location after a filter fix), instead of letting it linger until the
+ *  window purge catches it up to 2 days later. */
+export async function deleteJob(sourceId: string, externalId: string): Promise<void> {
+  await pool.query(
+    `DELETE FROM jobs WHERE source_id = $1 AND external_id = $2`,
+    [sourceId, externalId],
+  );
+}
+
 export async function markSourceCrawled(
   sourceId: string,
   jobCount: number,
