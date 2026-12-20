@@ -5,10 +5,9 @@ All data is real, from employers' own career boards, with verified posted dates
 and direct individual Apply links to the exact job page on the company's own
 career site — never a list/search page, never a 404, never an aggregator.
 
-This is a standalone codebase (NOT a Muse artifact). It deploys to real hosting:
-**Vercel + managed Postgres** is the intended target. Nothing here deploys
-itself, creates accounts, or touches DNS — those steps are in
-[Deployment](#deployment) and need a human with the credentials.
+Production runs on **Vercel** (web) + **Neon Postgres** (database), with the
+crawler on GitHub Actions every 2 hours. First production deploy and crawl:
+2026-12-19.
 
 ## The product rules (non-negotiable)
 
@@ -191,10 +190,10 @@ Nothing below is automated in this repo; each step needs the account owner.
 
 ## What's still missing / next steps
 
-- [ ] Hosting + database accounts (human step — see Deployment).
-- [ ] DNS pointing for applyfirst.co (after Vercel is live).
+- [x] Hosting + database accounts (Vercel + Neon, 2026-12-19).
+- [x] DNS pointing for applyfirst.co (live 2026-12-19; www redirect pending).
 - [ ] Ashby endpoint verification on first production run (see above).
-- [ ] First production crawl + spot-check of Apply links.
+- [x] First production crawl (2026-12-19) + spot-check of Apply links.
 - [ ] Google Search Console + analytics.
 - [ ] Mega-cap direct sources (Microsoft/Netflix via Eightfold, Uber via
       Oracle Recruiting Cloud, Amazon via `search.json`, Apple via

@@ -8,3 +8,7 @@ web/out/
 *.tsbuildinfo
 .vercel/
 .DS_Store/
+
+# Internal planning notes (not part of the product)
+github-appeal-draft.md
+crawl-scheduler-options.md
