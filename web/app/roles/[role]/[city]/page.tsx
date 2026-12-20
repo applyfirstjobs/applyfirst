@@ -62,7 +62,7 @@ export default async function RoleCityPage({ params }: Props) {
             </p>
           </div>
         ) : (
-          jobs.map((job) => <JobCard key={job.id} job={job} preserve={`?days=2`} />)
+          jobs.map((job) => <JobCard key={job.id} job={job} back="/" />)
         )}
       </div>
     </>

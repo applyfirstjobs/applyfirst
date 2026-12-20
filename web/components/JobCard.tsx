@@ -4,16 +4,17 @@ import { postedLabel } from '../lib/format';
 
 interface Props {
   job: Job;
-  selected?: boolean;
-  /** Extra query string to preserve on the link (search, days, scope). */
-  preserve?: string;
+  /** Search-results URL to return to from the job page. */
+  back?: string;
 }
 
-export default function JobCard({ job, selected, preserve }: Props) {
-  const href = preserve ? `/${preserve}&job=${job.slug}` : `/?job=${job.slug}`;
+export default function JobCard({ job, back }: Props) {
+  const href = back
+    ? `/jobs/${job.slug}?back=${encodeURIComponent(back)}`
+    : `/jobs/${job.slug}`;
   const location = job.location_raw || 'Location not listed';
   return (
-    <Link href={href} className={`job-card${selected ? ' selected' : ''}`}>
+    <Link href={href} className="job-card">
       <h3>{job.title}</h3>
       <div className="company">{job.company}</div>
       <div className="meta">

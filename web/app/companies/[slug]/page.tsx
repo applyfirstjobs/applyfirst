@@ -61,7 +61,7 @@ export default async function CompanyPage({ params }: Props) {
             <p>Nothing posted in the last 2 days. Check back soon — the crawler runs every 2 hours.</p>
           </div>
         ) : (
-          jobs.map((job) => <JobCard key={job.id} job={job} preserve={`?days=2`} />)
+          jobs.map((job) => <JobCard key={job.id} job={job} back="/" />)
         )}
       </div>
     </>

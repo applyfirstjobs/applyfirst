@@ -36,6 +36,10 @@ interface WorkdayResponse {
   jobPostings: WorkdayPosting[];
 }
 
+interface WorkdayDetail {
+  jobPostingInfo?: { jobDescription?: string };
+}
+
 /** Parse "Posted Today" / "Posted Yesterday" / "Posted N Days Ago". */
 export function parseWorkdayPostedOn(postedOn: string, now: Date): Date | null {
   const s = postedOn.trim().toLowerCase();
@@ -95,10 +99,35 @@ export async function fetchWorkday(source: Source): Promise<RawJob[]> {
         employmentType: null,
         descriptionHtml: null,
         salaryText: null,
-      });
+        _externalPath: p.externalPath,
+      } as RawJob & { _externalPath: string });
     }
     offset += data.jobPostings.length;
     if (data.jobPostings.length === 0) break;
+  }
+
+  // Descriptions for jobs inside (or near) the listing window only:
+  // GET {base}/wday/cxs/{tenant}/{site}{externalPath}
+  //   -> jobPostingInfo.jobDescription (employer HTML).
+  const cutoff = Date.now() - 4 * 24 * 60 * 60 * 1000;
+  const recent = jobs.filter((j) => j.firstPostedAt.getTime() >= cutoff);
+  let next = 0;
+  async function worker() {
+    while (next < recent.length) {
+      const job = recent[next++] as RawJob & { _externalPath: string };
+      try {
+        const detail = await fetchJson<WorkdayDetail>(
+          `${base}/wday/cxs/${cxsTenant}/${site}${job._externalPath}`,
+        );
+        job.descriptionHtml = detail.jobPostingInfo?.jobDescription ?? null;
+      } catch {
+        job.descriptionHtml = null;
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(5, recent.length) }, worker));
+  for (const job of jobs) {
+    delete (job as RawJob & { _externalPath?: string })._externalPath;
   }
 
   return jobs;

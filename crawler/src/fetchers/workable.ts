@@ -6,8 +6,8 @@
  * Returns the account plus a `jobs` array. Each job has `published_on`
  * (YYYY-MM-DD — the posted date), `url` (the individual job page),
  * `shortcode` (stable id), `locations` (city/state/country), `department`
- * and `employment_type`. No description in this response — the detail page
- * carries it, and the Apply link takes the jobseeker there.
+ * and `employment_type`. With `?details=true` each job also carries
+ * `description` (employer HTML).
  *
  * Verified live against Hugging Face's board, Nov 11, 2026.
  */
@@ -23,6 +23,7 @@ interface WorkableJob {
   created_at: string | null;
   department: string;
   employment_type: string;
+  description?: string;
   telecommuting: boolean;
   locations: Array<{
     city?: string;
@@ -38,7 +39,7 @@ interface WorkableResponse {
 
 export async function fetchWorkable(source: Source): Promise<RawJob[]> {
   const data = await fetchJson<WorkableResponse>(
-    `https://apply.workable.com/api/v1/widget/accounts/${source.boardSlug}`,
+    `https://apply.workable.com/api/v1/widget/accounts/${source.boardSlug}?details=true`,
   );
 
   return data.jobs
@@ -59,7 +60,7 @@ export async function fetchWorkable(source: Source): Promise<RawJob[]> {
         team: null,
         workplaceType: j.telecommuting ? 'Remote' : null,
         employmentType: j.employment_type || null,
-        descriptionHtml: null,
+        descriptionHtml: j.description || null,
         salaryText: null,
       };
     });

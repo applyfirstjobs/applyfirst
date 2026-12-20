@@ -74,12 +74,16 @@ export async function fetchGreenhouse(source: Source): Promise<RawJob[]> {
     } as RawJob & { _detailId: number });
   }
 
-  // Descriptions: fetch detail only for jobs we may actually list.
-  // (The caller filters by window before/after; here we fetch for all
-  // returned jobs and let the crawler drop old ones — detail fetches are
-  // cheap and keep the code simple. Concurrency is bounded by the caller.)
-  await Promise.all(
-    jobs.map(async (job) => {
+  // Descriptions: fetch detail ONLY for jobs inside (or near) the listing
+  // window. Boards can carry hundreds of old jobs; fetching every detail
+  // in parallel gets rate-limited and the descriptions we actually need
+  // come back empty. Bounded concurrency for the same reason.
+  const cutoff = Date.now() - 4 * 24 * 60 * 60 * 1000;
+  const recent = jobs.filter((j) => j.firstPostedAt.getTime() >= cutoff);
+  let next = 0;
+  async function worker() {
+    while (next < recent.length) {
+      const job = recent[next++];
       const detailId = (job as RawJob & { _detailId: number })._detailId;
       try {
         const detail = await fetchJson<GreenhouseDetail>(
@@ -90,9 +94,12 @@ export async function fetchGreenhouse(source: Source): Promise<RawJob[]> {
         // Description is nice-to-have; a missing one must not kill the job.
         job.descriptionHtml = null;
       }
-      delete (job as RawJob & { _detailId?: number })._detailId;
-    }),
-  );
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(5, recent.length) }, worker));
+  for (const job of jobs) {
+    delete (job as RawJob & { _detailId?: number })._detailId;
+  }
 
   return jobs;
 }

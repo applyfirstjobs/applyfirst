@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import JobCard from '../components/JobCard';
-import JobDetail from '../components/JobDetail';
 import { getCounts, listJobs } from '../lib/jobs';
 
 export const revalidate = 600; // Re-check the DB at most every 10 minutes.
@@ -9,7 +8,6 @@ interface SearchParams {
   q?: string;
   days?: string;
   scope?: string;
-  job?: string;
 }
 
 export default async function Home({
@@ -39,7 +37,6 @@ export default async function Home({
     dbOk = false;
   }
 
-  const selected = params.job ? jobs.find((j) => j.slug === params.job) ?? null : null;
   const preserve = `?days=${days}${scope === 'bay-area' ? '&scope=bay-area' : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`;
 
   return (
@@ -100,24 +97,10 @@ export default async function Home({
           </p>
         </div>
       ) : (
-        <div className="two-pane">
-          <div className="job-list">
-            {jobs.map((job) => (
-              <JobCard
-                key={job.id}
-                job={job}
-                selected={selected?.slug === job.slug}
-                preserve={preserve}
-              />
-            ))}
-          </div>
-          <div>
-            {selected ? (
-              <JobDetail job={selected} />
-            ) : (
-              <p className="detail-empty">Select a job to see the full description and Apply link.</p>
-            )}
-          </div>
+        <div className="job-list">
+          {jobs.map((job) => (
+            <JobCard key={job.id} job={job} back={`/${preserve}`} />
+          ))}
         </div>
       )}
     </>
