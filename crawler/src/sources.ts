@@ -1,7 +1,8 @@
 /**
  * Seeded source list: company career boards across the 6 ATS platforms.
  *
- * Provenance: these 91 boards are the FreshPulse prototype's verified list,
+ * Provenance: the original 91 boards are the FreshPulse prototype's verified list;
+ * 87 more were probed and verified live on 2026-12-24 (178 total),
  * last crawled successfully Nov 1–11, 2026 (every board returned jobs or a
  * valid empty feed, zero crawl errors on the Nov 11 run). They are marked
  * `verified: 'prototype'` — the first production crawl re-verifies each
@@ -122,6 +123,96 @@ const ENTRIES: Entry[] = [
   // ---- Workable (2) ----
   ['Fortanix', 'workable', 'fortanix'],
   ['Hugging Face', 'workable', 'huggingface'],
+  // ---- Expansion 2026-12-24 (87 boards, each probed live: HTTP 200,
+  // jobs returned, posted-date field present, US locations seen).
+  // Geographic + industry spread beyond the original tech-heavy list. ----
+  ['SpaceX', 'greenhouse', 'spacex'],
+  ['Carvana', 'greenhouse', 'carvana'],
+  ['Lucid Motors', 'greenhouse', 'lucidmotors'],
+  ['Rocket Lab', 'greenhouse', 'rocketlab'],
+  ['Hearst', 'greenhouse', 'hearst'],
+  ['DoorDash', 'greenhouse', 'doordashusa'],
+  ['Datadog', 'greenhouse', 'datadog'],
+  ['HelloFresh', 'greenhouse', 'hellofresh'],
+  ['Zscaler', 'greenhouse', 'zscaler'],
+  ['Toast', 'greenhouse', 'toast'],
+  ['One Medical', 'greenhouse', 'onemedical'],
+  ['Roblox', 'greenhouse', 'roblox'],
+  ['GitLab', 'greenhouse', 'gitlab'],
+  ['Braze', 'greenhouse', 'braze'],
+  ['Rubrik', 'greenhouse', 'rubrik'],
+  ['Navan', 'greenhouse', 'tripactions'],
+  ['Qualtrics', 'greenhouse', 'qualtrics'],
+  ['Vast', 'greenhouse', 'vast'],
+  ['Adyen', 'greenhouse', 'adyen'],
+  ['Fivetran', 'greenhouse', 'fivetran'],
+  ['Oscar Health', 'greenhouse', 'oscar'],
+  ['Appian', 'greenhouse', 'appian'],
+  ['Celonis', 'greenhouse', 'celonis'],
+  ['Anaplan', 'greenhouse', 'anaplan'],
+  ['OneTrust', 'greenhouse', 'onetrust'],
+  ['Klaviyo', 'greenhouse', 'klaviyo'],
+  ['Epic Games', 'greenhouse', 'epicgames'],
+  ['Tailscale', 'greenhouse', 'tailscale'],
+  ['Justworks', 'greenhouse', 'justworks'],
+  ['Vercel', 'greenhouse', 'vercel'],
+  ['Redwood Materials', 'greenhouse', 'redwoodmaterials'],
+  ['Smartsheet', 'greenhouse', 'smartsheet'],
+  ['Vultr', 'ashby', 'vultr'],
+  ['Tanium', 'greenhouse', 'tanium'],
+  ['Zocdoc', 'greenhouse', 'zocdoc'],
+  ['Duolingo', 'greenhouse', 'duolingo'],
+  ['Carta', 'greenhouse', 'carta'],
+  ['Sweetgreen', 'greenhouse', 'sweetgreen'],
+  ['Peloton', 'greenhouse', 'peloton'],
+  ['Upstart', 'greenhouse', 'upstart'],
+  ['Clover Health', 'greenhouse', 'cloverhealth'],
+  ['Fastly', 'greenhouse', 'fastly'],
+  ['Render', 'ashby', 'render'],
+  ['PagerDuty', 'greenhouse', 'pagerduty'],
+  ['Human Interest', 'greenhouse', 'humaninterest'],
+  ['BILL', 'greenhouse', 'billcom'],
+  ['ClickUp', 'ashby', 'clickup'],
+  ['Bandwidth', 'greenhouse', 'bandwidth'],
+  ['ZipRecruiter', 'greenhouse', 'ziprecruiter'],
+  ['Nextdoor', 'greenhouse', 'nextdoor'],
+  ['ChargePoint', 'greenhouse', 'chargepoint'],
+  ['Maven Clinic', 'greenhouse', 'mavenclinic'],
+  ['Coalition', 'greenhouse', 'coalition'],
+  ['GoFundMe', 'greenhouse', 'gofundme'],
+  ['Wellfound', 'lever', 'angellist'],
+  ['LaunchDarkly', 'greenhouse', 'launchdarkly'],
+  ['Squarespace', 'greenhouse', 'squarespace'],
+  ['Figure', 'greenhouse', 'figure'],
+  ['Vox Media', 'greenhouse', 'voxmedia'],
+  ['Omada Health', 'greenhouse', 'omadahealth'],
+  ['Jamf', 'greenhouse', 'jamf'],
+  ['Tia', 'greenhouse', 'tia'],
+  ['Sprout Social', 'greenhouse', 'sproutsocial'],
+  ['Pendo', 'greenhouse', 'pendo'],
+  ['Wise', 'greenhouse', 'wise'],
+  ['Salesloft', 'greenhouse', 'salesloft'],
+  ['GoDaddy', 'greenhouse', 'godaddy'],
+  ['Webflow', 'ashby', 'webflow'],
+  ['ACLU', 'greenhouse', 'aclu'],
+  ['Lucid Software', 'greenhouse', 'lucidsoftware'],
+  ['Doximity', 'greenhouse', 'doximity'],
+  ['Betterment', 'greenhouse', 'betterment'],
+  ['FourKites', 'greenhouse', 'fourkites'],
+  ["Harry's", 'greenhouse', 'harrys'],
+  ['Airtable', 'greenhouse', 'airtable'],
+  ['Glossier', 'greenhouse', 'glossier'],
+  ['BuzzFeed', 'greenhouse', 'buzzfeed'],
+  ['Blend', 'greenhouse', 'blend'],
+  ['Bombas', 'greenhouse', 'bombas'],
+  ['project44', 'greenhouse', 'project44'],
+  ['Khan Academy', 'greenhouse', 'khanacademy'],
+  ['Modern Health', 'greenhouse', 'modernhealth'],
+  ['Guild', 'greenhouse', 'guild'],
+  ['Continental', 'smartrecruiters', 'Continental'],
+  ['Avery Dennison', 'smartrecruiters', 'AveryDennison'],
+  ['Western Digital', 'smartrecruiters', 'WesternDigital'],
+  ['CACI', 'smartrecruiters', 'CACI'],
 ];
 
 function careersUrlFor(ats: AtsPlatform, boardSlug: string): string {
@@ -156,7 +247,7 @@ export const SOURCES: Source[] = ENTRIES.map(([company, ats, boardSlug, notes]) 
 
 /**
  * Verified-broken board combinations. DO NOT re-add without a live check.
- * - DoorDash/Greenhouse: 404
+ * - DoorDash/Greenhouse slug 'doordash': 404 (live board is 'doordashusa', seeded above)
  * - Scale AI/Ashby: 404 (Scale AI on Greenhouse works and is seeded above)
  * - Anthropic/Ashby: 404 (Anthropic on Greenhouse works and is seeded above)
  */
