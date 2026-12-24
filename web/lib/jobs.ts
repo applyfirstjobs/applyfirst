@@ -43,6 +43,7 @@ export interface ListFilters {
   company?: string;
   role?: string;
   city?: string;
+  state?: string;
   limit?: number;
   offset?: number;
 }
@@ -75,8 +76,51 @@ export const TOP_CITIES: Array<{ slug: string; label: string; match: string[] }>
   { slug: 'chicago', label: 'Chicago', match: ['Chicago'] },
   { slug: 'boston', label: 'Boston', match: ['Boston'] },
   { slug: 'denver', label: 'Denver', match: ['Denver'] },
+  { slug: 'dallas', label: 'Dallas', match: ['Dallas'] },
+  { slug: 'houston', label: 'Houston', match: ['Houston'] },
+  { slug: 'atlanta', label: 'Atlanta', match: ['Atlanta'] },
+  { slug: 'phoenix', label: 'Phoenix', match: ['Phoenix'] },
+  { slug: 'san-diego', label: 'San Diego', match: ['San Diego'] },
+  { slug: 'miami', label: 'Miami', match: ['Miami'] },
+  { slug: 'washington-dc', label: 'Washington, DC', match: ['Washington'] },
+  { slug: 'philadelphia', label: 'Philadelphia', match: ['Philadelphia'] },
+  { slug: 'portland', label: 'Portland', match: ['Portland'] },
+  { slug: 'minneapolis', label: 'Minneapolis', match: ['Minneapolis'] },
+  { slug: 'charlotte', label: 'Charlotte', match: ['Charlotte'] },
+  { slug: 'raleigh', label: 'Raleigh', match: ['Raleigh'] },
+  { slug: 'nashville', label: 'Nashville', match: ['Nashville'] },
+  { slug: 'salt-lake-city', label: 'Salt Lake City', match: ['Salt Lake City'] },
+  { slug: 'las-vegas', label: 'Las Vegas', match: ['Las Vegas'] },
+  { slug: 'detroit', label: 'Detroit', match: ['Detroit'] },
+  { slug: 'columbus', label: 'Columbus', match: ['Columbus'] },
+  { slug: 'pittsburgh', label: 'Pittsburgh', match: ['Pittsburgh'] },
+  { slug: 'kansas-city', label: 'Kansas City', match: ['Kansas City'] },
+  { slug: 'st-louis', label: 'St. Louis', match: ['St. Louis', 'Saint Louis'] },
   { slug: 'remote', label: 'Remote', match: [] },
 ];
+
+/** All 50 states + DC, for state landing pages. `name` matches the full
+ * state name the crawler stores in jobs.state. */
+export const US_STATES: Array<{ slug: string; name: string; code: string }> = [
+  ['alabama','Alabama','AL'],['alaska','Alaska','AK'],['arizona','Arizona','AZ'],
+  ['arkansas','Arkansas','AR'],['california','California','CA'],['colorado','Colorado','CO'],
+  ['connecticut','Connecticut','CT'],['delaware','Delaware','DE'],
+  ['district-of-columbia','District of Columbia','DC'],['florida','Florida','FL'],
+  ['georgia','Georgia','GA'],['hawaii','Hawaii','HI'],['idaho','Idaho','ID'],
+  ['illinois','Illinois','IL'],['indiana','Indiana','IN'],['iowa','Iowa','IA'],
+  ['kansas','Kansas','KS'],['kentucky','Kentucky','KY'],['louisiana','Louisiana','LA'],
+  ['maine','Maine','ME'],['maryland','Maryland','MD'],['massachusetts','Massachusetts','MA'],
+  ['michigan','Michigan','MI'],['minnesota','Minnesota','MN'],['mississippi','Mississippi','MS'],
+  ['missouri','Missouri','MO'],['montana','Montana','MT'],['nebraska','Nebraska','NE'],
+  ['nevada','Nevada','NV'],['new-hampshire','New Hampshire','NH'],['new-jersey','New Jersey','NJ'],
+  ['new-mexico','New Mexico','NM'],['new-york','New York','NY'],['north-carolina','North Carolina','NC'],
+  ['north-dakota','North Dakota','ND'],['ohio','Ohio','OH'],['oklahoma','Oklahoma','OK'],
+  ['oregon','Oregon','OR'],['pennsylvania','Pennsylvania','PA'],['rhode-island','Rhode Island','RI'],
+  ['south-carolina','South Carolina','SC'],['south-dakota','South Dakota','SD'],
+  ['tennessee','Tennessee','TN'],['texas','Texas','TX'],['utah','Utah','UT'],
+  ['vermont','Vermont','VT'],['virginia','Virginia','VA'],['washington','Washington','WA'],
+  ['west-virginia','West Virginia','WV'],['wisconsin','Wisconsin','WI'],['wyoming','Wyoming','WY'],
+].map(([slug, name, code]) => ({ slug, name, code }));
 
 const JOB_COLUMNS = `
   id, slug, company, ats, title, apply_url,
@@ -118,6 +162,13 @@ export async function listJobs(filters: ListFilters = {}): Promise<{ jobs: Job[]
         });
         where.push(`(${ors.join(' OR ')})`);
       }
+    }
+  }
+  if (filters.state) {
+    const stateEntry = US_STATES.find((st) => st.slug === filters.state);
+    if (stateEntry) {
+      params.push(stateEntry.name);
+      where.push(`state = $${params.length}`);
     }
   }
   if (filters.q) {
@@ -189,4 +240,14 @@ export async function listCities(): Promise<string[]> {
        AND city IS NOT NULL ORDER BY city ASC LIMIT 100`,
   );
   return rows.map((r) => r.city);
+}
+
+/** Live job counts per state, for state landing pages and the sitemap. */
+export async function listStateCounts(): Promise<Map<string, number>> {
+  const rows = await query<{ state: string; count: string }>(
+    `SELECT state, count(*)::text AS count FROM jobs
+     WHERE first_posted_at >= now() - interval '${WINDOW_DAYS} days'
+       AND state IS NOT NULL GROUP BY state`,
+  );
+  return new Map(rows.map((r) => [r.state, Number(r.count)]));
 }
