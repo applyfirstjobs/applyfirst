@@ -42,17 +42,30 @@ export function slugify(s: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-/** Strip HTML tags to plain text (for meta descriptions and chip matching). */
-export function htmlToText(html: string | null | undefined): string {
-  if (!html) return '';
-  return html
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&amp;/g, '&')
+/**
+ * Decode HTML entities once. Some ATSs (Greenhouse) return the description
+ * as escaped HTML ("&lt;p&gt;..."), which renders as literal tags unless
+ * decoded before sanitizing. Callers must still sanitize the result.
+ */
+export function decodeHtmlEntities(s: string): string {
+  return s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&');
+}
+
+/** Strip HTML tags to plain text (for meta descriptions and chip matching). */
+export function htmlToText(html: string | null | undefined): string {
+  if (!html) return '';
+  // Decode first: escaped markup ("&lt;p&gt;") must become tags before
+  // stripping, or the tags themselves leak into the text.
+  return decodeHtmlEntities(html)
+    .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
