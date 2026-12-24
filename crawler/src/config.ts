@@ -73,8 +73,9 @@ export const BAY_AREA_CITIES = new Set([
 /** Country names/patterns that prove a location is NOT in the US. */
 export const NON_US_COUNTRY_PATTERNS: Array<[RegExp, string]> = [
   [/\b(united kingdom|uk|england|london|manchester|edinburgh)\b/i, 'United Kingdom'],
-  [/\b(canada|toronto|vancouver|montreal|ottawa|calgary)\b/i, 'Canada'],
-  [/\b(india|bengaluru|bangalore|mumbai|delhi|hyderabad|pune|chennai)\b/i, 'India'],
+  [/\b(canada|toronto|vancouver|montreal|ottawa|calgary|kitchener|waterloo, on|ontario|british columbia|quebec|alberta|manitoba|saskatchewan|nova scotia|new brunswick)\b/i, 'Canada'],
+  [/\b(estonia|tallinn|latvia|riga|lithuania|vilnius|croatia|zagreb|serbia|belgrade|slovakia|bratislava|slovenia|ljubljana|bulgaria|sofia|iceland|reykjavik|luxembourg|malta|cyprus)\b/i, 'Europe (non-US)'],
+  [/\b(india|bengaluru|bangalore|mumbai|delhi|new delhi|gurugram|gurgaon|noida|hyderabad|pune|chennai|kolkata|ahmedabad|jaipur|kochi|coimbatore|indore|chandigarh|lucknow|nagpur|surat|vadodara|thiruvananthapuram|visakhapatnam|bhubaneswar|mysuru|mysore)\b/i, 'India'],
   [/\b(germany|berlin|munich|hamburg)\b/i, 'Germany'],
   [/\b(france|paris|lyon)\b/i, 'France'],
   [/\b(netherlands|amsterdam)\b/i, 'Netherlands'],
