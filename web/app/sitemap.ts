@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { ROLES, TOP_CITIES, listCompanies, listJobs } from '../lib/jobs';
+import { ROLES, TOP_CITIES, US_STATES, listCompanies, listJobs, listStateCounts } from '../lib/jobs';
 
 const BASE = 'https://applyfirst.co';
 
@@ -12,14 +12,14 @@ const BASE = 'https://applyfirst.co';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, lastModified: new Date(), changeFrequency: 'hourly', priority: 1 },
-    { url: `${BASE}/?days=1`, lastModified: new Date(), changeFrequency: 'hourly', priority: 0.9 },
-    { url: `${BASE}/?scope=bay-area`, lastModified: new Date(), changeFrequency: 'hourly', priority: 0.9 },
+    { url: `${BASE}/states`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
   ];
 
   try {
-    const [{ jobs }, companies] = await Promise.all([
+    const [{ jobs }, companies, stateCounts] = await Promise.all([
       listJobs({ days: 2, limit: 200 }),
       listCompanies(),
+      listStateCounts(),
     ]);
 
     for (const job of jobs) {
@@ -36,6 +36,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: new Date(),
         changeFrequency: 'daily',
         priority: 0.7,
+      });
+    }
+    for (const st of US_STATES) {
+      entries.push({
+        url: `${BASE}/states/${st.slug}`,
+        lastModified: new Date(),
+        changeFrequency: 'daily',
+        priority: stateCounts.get(st.name) ? 0.7 : 0.4,
       });
     }
     for (const role of Object.keys(ROLES)) {

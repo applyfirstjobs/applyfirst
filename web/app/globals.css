@@ -143,3 +143,13 @@ a:hover { text-decoration: underline; }
   .detail-pane { padding: 8px 0 20px; border-top: 1px solid var(--border); }
   .tagline { display: none; }
 }
+
+.browse-grid { list-style: none; padding: 0; margin: 16px 0 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 20px; }
+.browse-grid a { color: var(--accent); text-decoration: none; }
+.browse-grid a:hover { text-decoration: underline; }
+.browse-links { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.browse-links a { color: var(--accent); text-decoration: none; font-size: 14px; }
+.browse-links a:hover { text-decoration: underline; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; }
+.footer-links a { color: var(--accent); text-decoration: none; }
+.footer-links a:hover { text-decoration: underline; }
