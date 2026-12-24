@@ -1,7 +1,7 @@
 import sanitizeHtml from 'sanitize-html';
 import type { Job } from '../lib/jobs';
 import { techChips } from '../lib/chips';
-import { postedLabel, shortDate } from '../lib/format';
+import { decodeHtmlEntities, postedLabel, shortDate } from '../lib/format';
 
 const ALLOWED_TAGS = [
   'p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li',
@@ -11,7 +11,7 @@ const ALLOWED_TAGS = [
 export default function JobDetail({ job }: { job: Job }) {
   const chips = techChips(job.description_html);
   const cleanDescription = job.description_html
-    ? sanitizeHtml(job.description_html, {
+    ? sanitizeHtml(decodeHtmlEntities(job.description_html), {
         allowedTags: ALLOWED_TAGS,
         allowedAttributes: { a: ['href', 'target', 'rel'] },
       })
