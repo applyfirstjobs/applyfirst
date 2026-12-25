@@ -127,7 +127,7 @@ export default async function Home({
               />
             ))}
           </div>
-          <div className="detail-column">
+          <div className={`detail-column${params.job ? ' has-selection' : ''}`}>
             {selected ? (
               <>
                 <JobDetail job={selected} />

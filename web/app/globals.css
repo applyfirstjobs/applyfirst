@@ -226,3 +226,26 @@ a:hover { text-decoration: underline; }
   padding: 4px 12px;
 }
 .detail-header-body .job-tags { margin-top: 10px; }
+
+/* Mobile polish: no horizontal overflow, list-first browsing */
+html, body { overflow-x: hidden; }
+.two-pane > * { min-width: 0; }
+.description { overflow-wrap: break-word; }
+@media (max-width: 900px) {
+  .two-pane { padding: 0 14px; gap: 16px; }
+  /* Detail pane only appears on mobile after tapping a job;
+     otherwise the list is the page, like a native job app. */
+  .detail-column { display: none; padding: 16px; }
+  .detail-column.has-selection { display: block; }
+  .header-nav {
+    flex-wrap: nowrap; overflow-x: auto; white-space: nowrap;
+    padding-bottom: 4px; -webkit-overflow-scrolling: touch;
+  }
+  .header-inner { padding: 12px 14px; }
+  .toolbar { padding: 14px 14px 10px; }
+  .job-tag { white-space: normal; }
+  .detail-header { flex-direction: column; }
+  .detail-header .apply-btn { width: 100%; text-align: center; }
+  .detail-pane h1 { font-size: 20px; }
+  .page-head, .landing-list { padding-left: 14px; padding-right: 14px; }
+}
