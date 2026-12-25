@@ -274,3 +274,45 @@ export async function listStateCounts(): Promise<Map<string, number>> {
   );
   return new Map(rows.map((r) => [r.state, Number(r.count)]));
 }
+
+/** More fresh jobs at the same company (excluding the current job). */
+export async function getMoreAtCompany(job: Job, limit = 5): Promise<Job[]> {
+  return query<Job>(
+    `SELECT ${JOB_COLUMNS} FROM jobs
+     WHERE company = $1 AND id <> $2
+       AND first_posted_at >= now() - interval '${WINDOW_DAYS} days'
+     ORDER BY first_posted_at DESC LIMIT $3`,
+    [job.company, job.id, limit],
+  );
+}
+
+/** Similar fresh jobs: same city or shared title keywords, other companies. */
+export async function getSimilarJobs(job: Job, limit = 6): Promise<Job[]> {
+  const stop = new Set(['senior', 'staff', 'lead', 'principal', 'manager', 'engineer', 'the', 'and', 'for', 'with']);
+  const words = job.title
+    .toLowerCase()
+    .replace(/[^a-z ]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 3 && !stop.has(w))
+    .slice(0, 3);
+  const params: unknown[] = [job.id, job.company];
+  const ors: string[] = [];
+  if (job.city) {
+    params.push(job.city);
+    ors.push(`city = $${params.length}`);
+  }
+  for (const w of words) {
+    params.push(`%${w}%`);
+    ors.push(`lower(title) LIKE $${params.length}`);
+  }
+  if (ors.length === 0) return [];
+  params.push(limit);
+  return query<Job>(
+    `SELECT ${JOB_COLUMNS} FROM jobs
+     WHERE id <> $1 AND company <> $2
+       AND first_posted_at >= now() - interval '${WINDOW_DAYS} days'
+       AND (${ors.join(' OR ')})
+     ORDER BY first_posted_at DESC LIMIT $${params.length}`,
+    params,
+  );
+}
