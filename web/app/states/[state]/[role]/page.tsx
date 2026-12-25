@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const roleDef = ROLES[role];
   if (!st || !roleDef) return { title: 'Jobs not found' };
   return {
-    title: `${roleDef.label} jobs in ${st.name} posted in the last 2 days`,
-    description: `${roleDef.label} roles in ${st.name} first posted in the last 2 days, from employers’ own career boards. Apply directly on the employer’s site.`,
+    title: `${roleDef.label} jobs in ${st.name} posted in the last 7 days`,
+    description: `${roleDef.label} roles in ${st.name} first posted in the last 7 days, from employers’ own career boards. Apply directly on the employer’s site.`,
     alternates: { canonical: `https://applyfirst.co/states/${st.slug}/${role}` },
   };
 }
@@ -31,7 +31,7 @@ export default async function StateRolePage({ params }: Props) {
   let jobs: Awaited<ReturnType<typeof listJobs>>['jobs'] = [];
   let total = 0;
   try {
-    const res = await listJobs({ state, role, days: 2, limit: 100 });
+    const res = await listJobs({ state, role, days: 7, limit: 100 });
     jobs = res.jobs;
     total = res.total;
   } catch {
@@ -55,7 +55,7 @@ export default async function StateRolePage({ params }: Props) {
           <div className="empty-state">
             <h2>
               No {roleDef.label.toLowerCase()} jobs in {st.name} posted in
-              the last 2 days
+              the last 7 days
             </h2>
             <p>
               Nothing new in this window yet. We check employer boards
