@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!job) return { title: 'Job not found' };
 
   const description = htmlToText(job.description_html).slice(0, 155) ||
-    `${job.title} at ${job.company}, posted in the last 2 days. Apply directly on the employer's site.`;
+    `${job.title} at ${job.company}, posted in the last 7 days. Apply directly on the employer's site.`;
   return {
     title: `${job.title} at ${job.company}`,
     description,
@@ -74,7 +74,7 @@ export default async function JobPage({ params, searchParams }: Props) {
     employmentType: job.employment_type ?? 'FULL_TIME',
     url: `https://applyfirst.co/jobs/${job.slug}`,
     validThrough: new Date(
-      new Date(job.first_posted_at).getTime() + 2 * 24 * 60 * 60 * 1000,
+      new Date(job.first_posted_at).getTime() + 7 * 24 * 60 * 60 * 1000,
     ).toISOString(),
   };
   if (!job.first_posted_estimated) {
