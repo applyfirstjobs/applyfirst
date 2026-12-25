@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const company = companies.find((c) => c.slug === slug);
   if (!company) return { title: 'Company not found' };
   return {
-    title: `${company.company} jobs posted in the last 2 days`,
-    description: `${company.count} open role${company.count === 1 ? '' : 's'} at ${company.company}, all first posted in the last 2 days. Apply directly on the employer's site.`,
+    title: `${company.company} jobs posted in the last 7 days — latest openings`,
+    description: `${company.count} open role${company.count === 1 ? '' : 's'} at ${company.company}, all first posted in the last 7 days. Apply directly on the employer's site.`,
   };
 }
 
@@ -39,7 +39,7 @@ export default async function CompanyPage({ params }: Props) {
 
   let jobs: Awaited<ReturnType<typeof listJobs>>['jobs'] = [];
   try {
-    jobs = (await listJobs({ company: company.company, days: 2, limit: 100 })).jobs;
+    jobs = (await listJobs({ company: company.company, days: 7, limit: 100 })).jobs;
   } catch {
     jobs = [];
   }
@@ -47,10 +47,10 @@ export default async function CompanyPage({ params }: Props) {
   return (
     <>
       <div className="page-head">
-        <h1>{company.company} jobs</h1>
+        <h1>Latest {company.company} jobs</h1>
         <p>
           {jobs.length} role{jobs.length === 1 ? '' : 's'} first posted in the
-          last 2 days. Every Apply link goes to the exact job page on{' '}
+          last 7 days. Every Apply link goes to the exact job page on{' '}
           {company.company}’s own career site.
         </p>
       </div>
@@ -58,7 +58,7 @@ export default async function CompanyPage({ params }: Props) {
         {jobs.length === 0 ? (
           <div className="empty-state">
             <h2>No fresh jobs at {company.company} right now</h2>
-            <p>Nothing posted in the last 2 days. Check back soon — the crawler runs every 2 hours.</p>
+            <p>Nothing posted in the last 7 days. Check back soon — the crawler runs every 2 hours.</p>
           </div>
         ) : (
           jobs.map((job) => <JobCard key={job.id} job={job} back="/" />)
