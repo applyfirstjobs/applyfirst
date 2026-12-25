@@ -55,7 +55,9 @@ export default function JobDetail({ job }: { job: Job }) {
       ) : null}
 
       {chips.length > 0 ? (
-        <div className="chips">
+        <div className="skills-section">
+          <div className="skills-label">Skills mentioned in the posting</div>
+          <div className="chips">
           {chips.map((chip) => (
             <span
               key={chip}
@@ -67,6 +69,7 @@ export default function JobDetail({ job }: { job: Job }) {
               {chip}
             </span>
           ))}
+          </div>
         </div>
       ) : null}
 
