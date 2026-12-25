@@ -51,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <p>
             Every job is first posted within the last 7 days on the employer’s own
             career board, with a verified posted date and a direct Apply link.
-            Jobs older than 2 days are removed automatically. No aggregators,
+            Jobs older than 7 days are removed automatically. No aggregators,
             no stale listings.
           </p>
           <p className="footer-links">
