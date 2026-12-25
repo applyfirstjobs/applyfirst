@@ -3,7 +3,7 @@ import sanitizeHtml from 'sanitize-html';
 import type { Job } from '../lib/jobs';
 import { slugify } from '../lib/format';
 import { techChips } from '../lib/chips';
-import { decodeHtmlEntities, postedLabel, shortDate } from '../lib/format';
+import { decodeHtmlEntities, postedLabel, shortDate, validSalary } from '../lib/format';
 import CompanyLogo from './CompanyLogo';
 import JobTags from './JobTags';
 
@@ -47,22 +47,25 @@ export default function JobDetail({ job }: { job: Job }) {
           Apply on {job.company}’s site →
         </a>
       </div>
-      <p className="apply-note">
-        Opens the exact job page on the employer’s own career site. No
-        aggregator, no stale listing.
-      </p>
-
-      {job.salary_text ? (
+      {validSalary(job.salary_text) ? (
         <div className="pay-box">
           <div className="pay-label">Pay as listed by {job.company}</div>
-          <div className="pay-value">{job.salary_text}</div>
+          <div className="pay-value">{validSalary(job.salary_text)}</div>
         </div>
       ) : null}
 
       {chips.length > 0 ? (
         <div className="chips">
           {chips.map((chip) => (
-            <span key={chip} className="chip">{chip}</span>
+            <span
+              key={chip}
+              className="chip"
+              data-tip={`"${chip}" is mentioned in the employer's job description.`}
+              title={`"${chip}" is mentioned in the employer's job description.`}
+              tabIndex={0}
+            >
+              {chip}
+            </span>
           ))}
         </div>
       ) : null}
