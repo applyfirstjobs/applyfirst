@@ -21,7 +21,7 @@ export const config = {
     ? 'BAY_AREA'
     : 'US') as LocationScope,
   /** Freshness window in days. 2 is the brand promise. */
-  windowDays: Number(env('WINDOW_DAYS', '2')) || 2,
+  windowDays: Number(env('WINDOW_DAYS', '7')) || 7,
   crawlConcurrency: Number(env('CRAWL_CONCURRENCY', '8')) || 8,
   applyVerifyTimeoutMs: Number(env('APPLY_VERIFY_TIMEOUT_MS', '10000')) || 10000,
   userAgent: env(
