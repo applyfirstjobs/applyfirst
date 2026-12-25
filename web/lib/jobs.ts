@@ -2,7 +2,7 @@
  * Job queries for the website. Read-only, parameterized, window-aware.
  *
  * Every listing query enforces the freshness window in SQL
- * (first_posted_at >= now - 2 days) so an expired job can never render,
+ * (first_posted_at >= now - WINDOW_DAYS) so an expired job can never render,
  * even if a purge run was missed.
  */
 
@@ -34,10 +34,10 @@ export interface Job {
   description_html: string | null;
 }
 
-export const WINDOW_DAYS = 2;
+export const WINDOW_DAYS = 7;
 
 export interface ListFilters {
-  days?: 1 | 2;
+  days?: 1 | 2 | 7;
   q?: string;
   scope?: 'us' | 'bay-area';
   company?: string;
@@ -62,6 +62,22 @@ export const ROLES: Record<string, { label: string; keywords: string[] }> = {
   operations: { label: 'Operations', keywords: ['operations'] },
   finance: { label: 'Finance', keywords: ['finance', 'financial'] },
   legal: { label: 'Legal', keywords: ['legal', 'counsel'] },
+  'project-manager': { label: 'Project Manager', keywords: ['project manager', 'program manager'] },
+  'business-analyst': { label: 'Business Analyst', keywords: ['business analyst'] },
+  'qa-engineer': { label: 'QA Engineer', keywords: ['qa engineer', 'quality assurance', 'sdet'] },
+  devops: { label: 'DevOps Engineer', keywords: ['devops', 'site reliability', 'sre'] },
+  'human-resources': { label: 'Human Resources', keywords: ['human resources', 'people operations', 'hr business partner'] },
+  recruiter: { label: 'Recruiter', keywords: ['recruiter', 'talent acquisition'] },
+  retail: { label: 'Retail', keywords: ['retail', 'store manager', 'sales associate', 'cashier'] },
+  healthcare: { label: 'Healthcare', keywords: ['healthcare', 'clinical', 'medical assistant', 'patient'] },
+  nurse: { label: 'Nurse', keywords: ['nurse', 'nursing', 'rn '] },
+  'customer-service': { label: 'Customer Service', keywords: ['customer service', 'customer support', 'customer success'] },
+  warehouse: { label: 'Warehouse', keywords: ['warehouse', 'fulfillment', 'material handler'] },
+  hospitality: { label: 'Hospitality', keywords: ['hospitality', 'hotel', 'restaurant', 'barista', 'server'] },
+  driver: { label: 'Driver', keywords: ['driver', 'delivery associate', 'courier'] },
+  education: { label: 'Education', keywords: ['teacher', 'tutor', 'instructor', 'education'] },
+  accountant: { label: 'Accountant', keywords: ['accountant', 'accounting', 'bookkeeper'] },
+  writer: { label: 'Writer', keywords: ['writer', 'content strategist', 'copywriter'] },
 };
 
 /** Top metros for landing pages. Bay Area is the launch filter, not the limit. */
@@ -130,8 +146,8 @@ const JOB_COLUMNS = `
 `;
 
 export async function listJobs(filters: ListFilters = {}): Promise<{ jobs: Job[]; total: number }> {
-  const days = filters.days === 1 ? 1 : 2;
-  const limit = Math.min(filters.limit ?? 100, 200);
+  const days = filters.days === 1 ? 1 : filters.days === 2 ? 2 : 7;
+  const limit = Math.min(filters.limit ?? 100, 5000);
   const offset = filters.offset ?? 0;
 
   const where: string[] = [`first_posted_at >= now() - interval '${days} days'`];
@@ -220,16 +236,23 @@ export async function listCompanies(): Promise<CompanySummary[]> {
   }));
 }
 
-export async function getCounts(): Promise<{ d1: number; d2: number }> {
-  const [d1, d2] = await Promise.all([
+export async function getCounts(): Promise<{ d1: number; d2: number; d7: number }> {
+  const [d1, d2, d7] = await Promise.all([
     query<{ count: string }>(
       `SELECT count(*)::text AS count FROM jobs WHERE first_posted_at >= now() - interval '1 days'`,
     ),
     query<{ count: string }>(
       `SELECT count(*)::text AS count FROM jobs WHERE first_posted_at >= now() - interval '2 days'`,
     ),
+    query<{ count: string }>(
+      `SELECT count(*)::text AS count FROM jobs WHERE first_posted_at >= now() - interval '7 days'`,
+    ),
   ]);
-  return { d1: Number(d1[0]?.count ?? 0), d2: Number(d2[0]?.count ?? 0) };
+  return {
+    d1: Number(d1[0]?.count ?? 0),
+    d2: Number(d2[0]?.count ?? 0),
+    d7: Number(d7[0]?.count ?? 0),
+  };
 }
 
 /** Distinct cities with live jobs, for the location filter. */
