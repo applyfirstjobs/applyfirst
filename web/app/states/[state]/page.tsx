@@ -15,8 +15,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const st = US_STATES.find((s) => s.slug === state);
   if (!st) return { title: 'Jobs not found' };
   return {
-    title: `Jobs in ${st.name} posted in the last 2 days`,
-    description: `Jobs in ${st.name} first posted in the last 2 days, from employers’ own career boards. Verified posted dates — apply directly on the employer’s site and be first.`,
+    title: `Jobs in ${st.name} posted in the last 7 days`,
+    description: `Jobs in ${st.name} first posted in the last 7 days, from employers’ own career boards. Verified posted dates — apply directly on the employer’s site and be first.`,
     alternates: { canonical: `https://applyfirst.co/states/${st.slug}` },
   };
 }
@@ -29,7 +29,7 @@ export default async function StatePage({ params }: Props) {
   let jobs: Awaited<ReturnType<typeof listJobs>>['jobs'] = [];
   let total = 0;
   try {
-    const res = await listJobs({ state, days: 2, limit: 100 });
+    const res = await listJobs({ state, days: 7, limit: 100 });
     jobs = res.jobs;
     total = res.total;
   } catch {
@@ -39,7 +39,7 @@ export default async function StatePage({ params }: Props) {
   return (
     <>
       <div className="page-head">
-        <h1>Jobs in {st.name} posted in the last 2 days</h1>
+        <h1>Jobs in {st.name} posted in the last 7 days</h1>
         <p>
           {total} role{total === 1 ? '' : 's'} first posted in the last 2
           days. Verified posted dates, direct Apply links to the employer’s
@@ -56,7 +56,7 @@ export default async function StatePage({ params }: Props) {
       <div className="landing-list">
         {jobs.length === 0 ? (
           <div className="empty-state">
-            <h2>No {st.name} jobs posted in the last 2 days</h2>
+            <h2>No {st.name} jobs posted in the last 7 days</h2>
             <p>
               Nothing new in this window yet. We check employer boards
               throughout the day — check back soon, or{' '}
