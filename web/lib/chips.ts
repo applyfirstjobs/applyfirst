@@ -9,7 +9,7 @@
 
 export const TECH_TERMS = [
   // Languages
-  'Python', 'TypeScript', 'JavaScript', 'Go', 'Rust', 'Java', 'Kotlin',
+  'Python', 'TypeScript', 'JavaScript', 'Golang', 'Rust', 'Java', 'Kotlin',
   'Swift', 'C++', 'C#', 'Ruby', 'PHP', 'Scala', 'SQL',
   // Frontend
   'React', 'Next.js', 'Vue', 'Angular', 'Node.js', 'GraphQL', 'REST',
@@ -27,7 +27,7 @@ export const TECH_TERMS = [
 // Terms that are also ordinary English words: only count them when written
 // with this exact capitalization (e.g. the verb "go" is not the Go language).
 const CASE_SENSITIVE = new Set([
-  'Go', 'Swift', 'Ruby', 'Scala', 'Spark', 'Agile', 'Scrum', 'REST', 'SQL',
+  'Swift', 'Ruby', 'Scala', 'Spark', 'Agile', 'Scrum', 'REST', 'SQL',
   'AWS', 'GCP', 'LLM', 'CI/CD', 'C++', 'C#',
 ]);
 
