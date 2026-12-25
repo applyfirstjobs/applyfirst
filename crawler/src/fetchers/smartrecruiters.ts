@@ -32,7 +32,19 @@ interface SmartRecruitersPosting {
   department?: { label?: string };
   function?: { label?: string };
   typeOfEmployment?: { label?: string };
-  jobAd?: { sections?: Array<{ text?: string }> };
+}
+
+interface SmartRecruitersDetail {
+  postingUrl?: string;
+  compensation?: {
+    min?: number;
+    max?: number;
+    currency?: string;
+    period?: string;
+  } | null;
+  jobAd?: {
+    sections?: Record<string, { title?: string; text?: string }>;
+  };
 }
 
 interface SmartRecruitersResponse {
@@ -58,10 +70,6 @@ export async function fetchSmartRecruiters(source: Source): Promise<RawJob[]> {
     for (const p of data.content) {
       if (!p.releasedDate) continue;
       const companyName = p.company?.name ?? source.company;
-      const description = p.jobAd?.sections
-        ?.map((s) => s.text ?? '')
-        .filter(Boolean)
-        .join('\n');
       jobs.push({
         externalId: p.id,
         title: p.name,
@@ -73,13 +81,47 @@ export async function fetchSmartRecruiters(source: Source): Promise<RawJob[]> {
         team: p.function?.label ?? null,
         workplaceType: p.location?.remote ? 'Remote' : null,
         employmentType: p.typeOfEmployment?.label ?? null,
-        descriptionHtml: description ? description : null,
+        descriptionHtml: null, // filled from detail endpoint below
         salaryText: null,
       });
     }
     offset += data.content.length;
     if (data.content.length === 0) break;
   }
+
+  // The list API carries no description. Fetch the detail endpoint only for
+  // jobs inside (or near) the listing window, bounded concurrency.
+  // Detail also gives the real postingUrl and employer-listed compensation.
+  const cutoff = Date.now() - 8 * 24 * 60 * 60 * 1000;
+  const fresh = jobs.filter((j) => j.firstPostedAt.getTime() >= cutoff);
+  let idx = 0;
+  const workers = Array.from({ length: Math.min(6, fresh.length) }, async () => {
+    while (idx < fresh.length) {
+      const job = fresh[idx++];
+      try {
+        const detail = await fetchJson<SmartRecruitersDetail>(
+          `https://api.smartrecruiters.com/v1/companies/${source.boardSlug}/postings/${job.externalId}`,
+        );
+        const sections = detail.jobAd?.sections ?? {};
+        const html = Object.values(sections)
+          .filter((sec) => sec?.text)
+          .map((sec) => (sec.title ? `<h3>${sec.title}</h3>${sec.text}` : sec.text))
+          .join('\n');
+        if (html) job.descriptionHtml = html;
+        if (detail.postingUrl) job.applyUrl = detail.postingUrl;
+        const c = detail.compensation;
+        if (c && (c.min || c.max) && c.currency === 'USD') {
+          const fmt = (n: number) => `$${n.toLocaleString('en-US')}`;
+          const range =
+            c.min && c.max ? `${fmt(c.min)}–${fmt(c.max)}` : fmt((c.min ?? c.max) as number);
+          job.salaryText = c.period === 'HOURLY' ? `${range}/hour` : `${range}/year`;
+        }
+      } catch {
+        // Keep the job without description rather than dropping it.
+      }
+    }
+  });
+  await Promise.all(workers);
 
   return jobs;
 }
