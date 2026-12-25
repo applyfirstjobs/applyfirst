@@ -205,3 +205,11 @@ a:hover { text-decoration: underline; }
   line-height: 1.45; padding: 8px 10px; border-radius: 8px;
   box-shadow: 0 6px 20px rgba(0,0,0,0.18); pointer-events: none;
 }
+
+/* Independent pane scrolling (desktop): list and detail scroll separately,
+   clicking a job never resets the page or the list position. */
+@media (min-width: 901px) {
+  .two-pane { height: calc(100vh - 215px); min-height: 480px; }
+  .two-pane .job-list { overflow-y: auto; height: 100%; padding-right: 10px; scrollbar-width: thin; }
+  .detail-column { position: static; max-height: none; height: 100%; }
+}
