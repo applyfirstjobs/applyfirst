@@ -213,3 +213,16 @@ a:hover { text-decoration: underline; }
   .two-pane .job-list { overflow-y: auto; height: 100%; padding-right: 10px; scrollbar-width: thin; }
   .detail-column { position: static; max-height: none; height: 100%; }
 }
+
+/* Skills section: distinct from fact tags (location/pay/freshness) */
+.skills-section { margin: 18px 0 4px; }
+.skills-label {
+  font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px;
+}
+.skills-section .chips { margin: 0; }
+.skills-section .chip {
+  background: #fff; border: 1.5px solid var(--accent); color: var(--accent);
+  padding: 4px 12px;
+}
+.detail-header-body .job-tags { margin-top: 10px; }
