@@ -24,13 +24,23 @@ export const TECH_TERMS = [
 ];
 
 /** Return the terms literally present in the description, most relevant first. */
+// Terms that are also ordinary English words: only count them when written
+// with this exact capitalization (e.g. the verb "go" is not the Go language).
+const CASE_SENSITIVE = new Set([
+  'Go', 'Swift', 'Ruby', 'Scala', 'Spark', 'Agile', 'Scrum', 'REST', 'SQL',
+  'AWS', 'GCP', 'LLM', 'CI/CD', 'C++', 'C#',
+]);
+
 export function techChips(descriptionHtml: string | null | undefined, max = 12): string[] {
   if (!descriptionHtml) return [];
   const text = descriptionHtml.replace(/<[^>]*>/g, ' ');
   const found: string[] = [];
   for (const term of TECH_TERMS) {
     const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp(`(^|[^A-Za-z0-9+#.])${escaped}([^A-Za-z0-9+#.]|$)`, 'i');
+    const re = new RegExp(
+      `(^|[^A-Za-z0-9+#.])${escaped}([^A-Za-z0-9+#.]|$)`,
+      CASE_SENSITIVE.has(term) ? '' : 'i',
+    );
     if (re.test(text)) found.push(term);
     if (found.length >= max) break;
   }

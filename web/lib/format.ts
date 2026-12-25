@@ -69,3 +69,17 @@ export function htmlToText(html: string | null | undefined): string {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+/**
+ * A salary is only shown if it actually looks like money. Some ATS metadata
+ * fields named like "pay" carry junk values ("7.5", "Salary") — never show
+ * those as pay. Grounded display only.
+ */
+export function validSalary(text: string | null | undefined): string | null {
+  if (!text) return null;
+  const t = text.trim();
+  if (!/\$/.test(t) && !/\d{2,3},\d{3}/.test(t) && !/\d+(\.\d+)?\s*k\b/i.test(t)) {
+    return null;
+  }
+  return t;
+}
