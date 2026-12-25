@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import JobCard from '../components/JobCard';
-import { getCounts, listJobs } from '../lib/jobs';
+import JobDetail from '../components/JobDetail';
+import { getCounts, getJobBySlug, listJobs } from '../lib/jobs';
 
 export const revalidate = 600; // Re-check the DB at most every 10 minutes.
 
@@ -8,6 +9,7 @@ interface SearchParams {
   q?: string;
   days?: string;
   scope?: string;
+  job?: string;
 }
 
 export default async function Home({
@@ -38,6 +40,17 @@ export default async function Home({
   }
 
   const preserve = `?days=${days}${scope === 'bay-area' ? '&scope=bay-area' : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`;
+
+  // Two-pane: selected job shown in the right pane (desktop) / on top (mobile).
+  let selected = null;
+  if (params.job) {
+    try {
+      selected = await getJobBySlug(params.job);
+    } catch {
+      selected = null;
+    }
+  }
+  if (!selected && jobs.length > 0) selected = jobs[0];
 
   return (
     <>
@@ -103,10 +116,29 @@ export default async function Home({
           </p>
         </div>
       ) : (
-        <div className="job-list">
-          {jobs.map((job) => (
-            <JobCard key={job.id} job={job} back={`/${preserve}`} />
-          ))}
+        <div className="two-pane">
+          <div className="job-list">
+            {jobs.map((job) => (
+              <JobCard
+                key={job.id}
+                job={job}
+                href={`/${preserve}&job=${job.slug}`}
+                selected={selected?.id === job.id}
+              />
+            ))}
+          </div>
+          <div className="detail-column">
+            {selected ? (
+              <>
+                <JobDetail job={selected} />
+                <p className="browse-links">
+                  <Link href={`/jobs/${selected.slug}`}>Open full job page →</Link>
+                </p>
+              </>
+            ) : (
+              <p className="detail-empty">Select a job to see details.</p>
+            )}
+          </div>
         </div>
       )}
     </>
