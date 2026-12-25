@@ -213,6 +213,12 @@ const ENTRIES: Entry[] = [
   ['Avery Dennison', 'smartrecruiters', 'AveryDennison'],
   ['Western Digital', 'smartrecruiters', 'WesternDigital'],
   ['CACI', 'smartrecruiters', 'CACI'],
+  // ---- Oracle Recruiting Cloud (verified live 2026-12-24; slug is
+  // "{host}/{siteNumber}", site numbers confirmed via recruitingCESites) ----
+  ['Ford', 'oracle', 'efds.fa.em5.oraclecloud.com/CX_1'],
+  ["Macy's", 'oracle', 'ebwh.fa.us2.oraclecloud.com/CX_1001'],
+  ["Bloomingdale's", 'oracle', 'ebwh.fa.us2.oraclecloud.com/CX_1002'],
+  ['Adventist Health', 'oracle', 'ecvz.fa.us2.oraclecloud.com/CX'],
 ];
 
 function careersUrlFor(ats: AtsPlatform, boardSlug: string): string {
@@ -227,6 +233,10 @@ function careersUrlFor(ats: AtsPlatform, boardSlug: string): string {
       return `https://careers.smartrecruiters.com/${boardSlug}`;
     case 'workable':
       return `https://apply.workable.com/${boardSlug}`;
+    case 'oracle': {
+      const [host, site] = boardSlug.split('/');
+      return `https://${host}/hcmUI/CandidateExperience/en/sites/${site}`;
+    }
     case 'workday': {
       const [tenant, ...rest] = boardSlug.split('/');
       return `https://${tenant}.myworkdayjobs.com/${rest.join('/')}`;

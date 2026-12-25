@@ -21,6 +21,7 @@ import { fetchLever } from './fetchers/lever.js';
 import { fetchSmartRecruiters } from './fetchers/smartrecruiters.js';
 import { fetchWorkable } from './fetchers/workable.js';
 import { fetchWorkday } from './fetchers/workday.js';
+import { fetchOracle } from './fetchers/oracle.js';
 import { matchesScope, parseLocation } from './location.js';
 import { verifyApplyUrl } from './verify.js';
 import { SOURCES } from './sources.js';
@@ -39,6 +40,7 @@ const FETCHERS = {
   workday: fetchWorkday,
   smartrecruiters: fetchSmartRecruiters,
   workable: fetchWorkable,
+  oracle: fetchOracle,
 } as const;
 
 function normalize(source: Source, raw: RawJob): NormalizedJob | null {

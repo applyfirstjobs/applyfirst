@@ -19,7 +19,8 @@ export type AtsPlatform =
   | 'lever'
   | 'workday'
   | 'smartrecruiters'
-  | 'workable';
+  | 'workable'
+  | 'oracle';
 
 /** How confident we are that a seeded board slug is real. */
 export type SourceVerification = 'prototype' | 'unverified';
