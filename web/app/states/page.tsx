@@ -5,9 +5,9 @@ import { US_STATES, listStateCounts } from '../../lib/jobs';
 export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: 'Jobs by state posted in the last 2 days',
+  title: 'Jobs by state posted in the last 7 days',
   description:
-    'Browse jobs first posted in the last 2 days in every US state, from employers’ own career boards, with verified posted dates and direct Apply links.',
+    'Browse jobs first posted in the last 7 days in every US state, from employers’ own career boards, with verified posted dates and direct Apply links.',
   alternates: { canonical: 'https://applyfirst.co/states' },
 };
 
@@ -23,7 +23,7 @@ export default async function StatesPage() {
       <div className="page-head">
         <h1>Jobs by state</h1>
         <p>
-          Every state, only jobs first posted in the last 2 days. Verified
+          Every state, only jobs first posted in the last 7 days. Verified
           posted dates, direct Apply links to the employer’s own site.
         </p>
       </div>
