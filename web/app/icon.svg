@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <!-- Bold A formed as an upward arrow: be first, move fast -->
+  <path d="M32 10 L52 54 L41.5 54 L32 30 L22.5 54 L12 54 Z" fill="#ffffff"/>
+  <rect x="24" y="41" width="16" height="5.5" rx="2.75" fill="#0f766e"/>
+  <!-- Speed dot: the "first" spark -->
+  <circle cx="50" cy="14" r="5" fill="#fbbf24"/>
+</svg>
