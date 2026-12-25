@@ -191,3 +191,17 @@ a:hover { text-decoration: underline; }
   .two-pane { grid-template-columns: 1fr; }
   .detail-column { position: static; max-height: none; order: -1; }
 }
+
+/* Logo images + tag tooltips */
+.company-logo-img { background: #fff; border: 1px solid var(--border); overflow: hidden; }
+.company-logo-img img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+.job-tag, .chip { position: relative; cursor: help; }
+.job-tag[data-tip]:hover::after, .job-tag[data-tip]:focus::after,
+.chip[data-tip]:hover::after, .chip[data-tip]:focus::after {
+  content: attr(data-tip);
+  position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 30;
+  width: max-content; max-width: 260px; white-space: normal;
+  background: #1a1a1a; color: #fff; font-size: 12px; font-weight: 500;
+  line-height: 1.45; padding: 8px 10px; border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.18); pointer-events: none;
+}
