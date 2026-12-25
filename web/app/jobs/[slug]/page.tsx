@@ -86,12 +86,13 @@ export default async function JobPage({ params, searchParams }: Props) {
   let moreAtCompany: Awaited<ReturnType<typeof getMoreAtCompany>> = [];
   let similar: Awaited<ReturnType<typeof getSimilarJobs>> = [];
   try {
-    [moreAtCompany, similar] = await Promise.all([
-      getMoreAtCompany(job),
-      getSimilarJobs(job),
-    ]);
+    moreAtCompany = await getMoreAtCompany(job);
   } catch {
     moreAtCompany = [];
+  }
+  try {
+    similar = await getSimilarJobs(job);
+  } catch {
     similar = [];
   }
 
