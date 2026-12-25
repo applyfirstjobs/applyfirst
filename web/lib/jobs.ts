@@ -281,7 +281,7 @@ export async function getMoreAtCompany(job: Job, limit = 5): Promise<Job[]> {
     `SELECT ${JOB_COLUMNS} FROM jobs
      WHERE company = $1 AND id <> $2
        AND first_posted_at >= now() - interval '${WINDOW_DAYS} days'
-     ORDER BY first_posted_at DESC LIMIT $3`,
+     ORDER BY first_posted_at DESC LIMIT $3::int`,
     [job.company, job.id, limit],
   );
 }
@@ -312,7 +312,7 @@ export async function getSimilarJobs(job: Job, limit = 6): Promise<Job[]> {
      WHERE id <> $1 AND company <> $2
        AND first_posted_at >= now() - interval '${WINDOW_DAYS} days'
        AND (${ors.join(' OR ')})
-     ORDER BY first_posted_at DESC LIMIT $${params.length}`,
+     ORDER BY first_posted_at DESC LIMIT $${params.length}::int`,
     params,
   );
 }
