@@ -19,7 +19,7 @@ export default function JobCard({ job, back, href, selected }: Props) {
       ? `/jobs/${job.slug}?back=${encodeURIComponent(back)}`
       : `/jobs/${job.slug}`);
   return (
-    <Link href={url} className={`job-card${selected ? ' selected' : ''}`}>
+    <Link href={url} scroll={href ? false : undefined} className={`job-card${selected ? ' selected' : ''}`}>
       <CompanyLogo company={job.company} />
       <div className="job-card-body">
         <h3>{job.title}</h3>
