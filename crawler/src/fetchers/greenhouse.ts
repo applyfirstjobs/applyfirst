@@ -43,7 +43,13 @@ function salaryFromMetadata(
 ): string | null {
   if (!metadata) return null;
   for (const m of metadata) {
-    if (/salary|compensation|pay/i.test(m.name) && m.value) return m.value;
+    if (!/salary|compensation|pay/i.test(m.name) || !m.value) continue;
+    // Only accept values that actually look like money. Metadata fields
+    // named like "pay" sometimes carry junk ("7.5", "Salary").
+    const v = String(m.value).trim();
+    if (/\$/.test(v) || /\d{2,3},\d{3}/.test(v) || /\d+(\.\d+)?\s*k\b/i.test(v)) {
+      return v;
+    }
   }
   return null;
 }
