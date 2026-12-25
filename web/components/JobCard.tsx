@@ -1,29 +1,30 @@
 import Link from 'next/link';
 import type { Job } from '../lib/jobs';
-import { postedLabel } from '../lib/format';
+import CompanyLogo from './CompanyLogo';
+import JobTags from './JobTags';
 
 interface Props {
   job: Job;
   /** Search-results URL to return to from the job page. */
   back?: string;
+  /** Direct href override (homepage two-pane selection). */
+  href?: string;
+  selected?: boolean;
 }
 
-export default function JobCard({ job, back }: Props) {
-  const href = back
-    ? `/jobs/${job.slug}?back=${encodeURIComponent(back)}`
-    : `/jobs/${job.slug}`;
-  const location = job.location_raw || 'Location not listed';
+export default function JobCard({ job, back, href, selected }: Props) {
+  const url =
+    href ??
+    (back
+      ? `/jobs/${job.slug}?back=${encodeURIComponent(back)}`
+      : `/jobs/${job.slug}`);
   return (
-    <Link href={href} className="job-card">
-      <h3>{job.title}</h3>
-      <div className="company">{job.company}</div>
-      <div className="meta">
-        {location}
-        {job.workplace_type ? ` · ${job.workplace_type}` : ''}
-        {job.employment_type ? ` · ${job.employment_type}` : ''}
-      </div>
-      <div className={`posted${job.first_posted_estimated ? ' first-seen' : ''}`}>
-        {postedLabel(job)}
+    <Link href={url} className={`job-card${selected ? ' selected' : ''}`}>
+      <CompanyLogo company={job.company} />
+      <div className="job-card-body">
+        <h3>{job.title}</h3>
+        <div className="company">{job.company}</div>
+        <JobTags job={job} />
       </div>
     </Link>
   );
