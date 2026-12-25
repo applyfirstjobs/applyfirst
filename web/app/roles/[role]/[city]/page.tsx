@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!roleDef || !cityDef) return { title: 'Jobs not found' };
   const place = cityDef.slug === 'remote' ? 'Remote (US)' : cityDef.label;
   return {
-    title: `${roleDef.label} jobs in ${place} posted in the last 2 days`,
-    description: `${roleDef.label} roles in ${place} first posted in the last 2 days, from employers’ own career boards. Apply directly on the employer’s site.`,
+    title: `${roleDef.label} jobs in ${place} posted in the last 7 days`,
+    description: `${roleDef.label} roles in ${place} first posted in the last 7 days, from employers’ own career boards. Apply directly on the employer’s site.`,
   };
 }
 
@@ -31,7 +31,7 @@ export default async function RoleCityPage({ params }: Props) {
   let jobs: Awaited<ReturnType<typeof listJobs>>['jobs'] = [];
   let total = 0;
   try {
-    const res = await listJobs({ role, city, days: 2, limit: 100 });
+    const res = await listJobs({ role, city, days: 7, limit: 100 });
     jobs = res.jobs;
     total = res.total;
   } catch {
@@ -45,7 +45,7 @@ export default async function RoleCityPage({ params }: Props) {
           {roleDef.label} jobs in {place}
         </h1>
         <p>
-          {total} role{total === 1 ? '' : 's'} first posted in the last 2 days.
+          {total} role{total === 1 ? '' : 's'} first posted in the last 7 days.
           Verified posted dates, direct Apply links to the employer’s own site.
         </p>
       </div>
@@ -54,7 +54,7 @@ export default async function RoleCityPage({ params }: Props) {
           <div className="empty-state">
             <h2>
               No {roleDef.label.toLowerCase()} jobs in {place} posted in the
-              last 2 days
+              last 7 days
             </h2>
             <p>
               Nothing new in this window yet. The crawler checks every employer
