@@ -16,14 +16,14 @@ export default async function Home({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const days = params.days === '1' ? 1 : 2;
+  const days = params.days === '1' ? 1 : params.days === '2' ? 2 : 7;
   const scope = params.scope === 'bay-area' ? 'bay-area' : 'us';
   const q = params.q?.trim() || undefined;
 
   // If the database is unreachable, render an honest empty state — never fake jobs.
   let jobs: Awaited<ReturnType<typeof listJobs>>['jobs'] = [];
   let total = 0;
-  let counts = { d1: 0, d2: 0 };
+  let counts = { d1: 0, d2: 0, d7: 0 };
   let dbOk = true;
   try {
     const [listed, c] = await Promise.all([
@@ -68,6 +68,12 @@ export default async function Home({
             Last 2 days <span className="pill-count">({counts.d2})</span>
           </Link>
           <Link
+            href={`/?days=7${scope === 'bay-area' ? '&scope=bay-area' : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`}
+            className={`pill${days === 7 ? ' active' : ''}`}
+          >
+            Last 7 days <span className="pill-count">({counts.d7})</span>
+          </Link>
+          <Link
             href={`/?days=${days}${q ? `&q=${encodeURIComponent(q)}` : ''}`}
             className={`pill${scope === 'us' ? ' active' : ''}`}
           >
@@ -82,17 +88,17 @@ export default async function Home({
         </div>
         <p className="toolbar-meta">
           {dbOk
-            ? `${total} job${total === 1 ? '' : 's'} posted in the last ${days === 1 ? '24 hours' : '2 days'}${scope === 'bay-area' ? ' in the Bay Area' : ' across the US'}${q ? ` matching “${q}”` : ''}.`
+            ? `${total} job${total === 1 ? '' : 's'} posted in the last ${days === 1 ? '24 hours' : `${days} days`}${scope === 'bay-area' ? ' in the Bay Area' : ' across the US'}${q ? ` matching “${q}”` : ''}.`
             : 'Job data is temporarily unavailable — please check back shortly.'}
         </p>
       </form>
 
       {!dbOk || jobs.length === 0 ? (
         <div className="empty-state">
-          <h2>No jobs posted in the last {days === 1 ? '24 hours' : '2 days'} right now</h2>
+          <h2>No jobs posted in the last {days === 1 ? '24 hours' : `${days} days`} right now</h2>
           <p>
             {dbOk
-              ? 'Nothing new in this window yet. The crawler checks every employer board every 2 hours — check back soon, or widen the window to 2 days.'
+              ? 'Nothing new in this window yet. We check employer boards throughout the day — check back soon, or widen the window.'
               : 'We could not reach the jobs database. This is a data problem on our side, not an empty market.'}
           </p>
         </div>

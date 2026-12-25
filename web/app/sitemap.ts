@@ -4,7 +4,7 @@ import { ROLES, TOP_CITIES, US_STATES, listCompanies, listJobs, listStateCounts 
 const BASE = 'https://applyfirst.co';
 
 /**
- * Sitemap generated from the live database. Jobs older than the 2-day
+ * Sitemap generated from the live database. Jobs older than the 7-day
  * window are already excluded by listJobs, so expired pages disappear from
  * the sitemap automatically. If the DB is unreachable, the static pages
  * still return — an empty sitemap is better than a failed build.
@@ -13,11 +13,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, lastModified: new Date(), changeFrequency: 'hourly', priority: 1 },
     { url: `${BASE}/states`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
+    { url: `${BASE}/cities`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
+    { url: `${BASE}/roles`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
+    { url: `${BASE}/companies`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
   ];
 
   try {
     const [{ jobs }, companies, stateCounts] = await Promise.all([
-      listJobs({ days: 2, limit: 200 }),
+      listJobs({ days: 7, limit: 5000 }),
       listCompanies(),
       listStateCounts(),
     ]);
@@ -46,7 +49,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: stateCounts.get(st.name) ? 0.7 : 0.4,
       });
     }
+    for (const city of TOP_CITIES) {
+      entries.push({
+        url: `${BASE}/cities/${city.slug}`,
+        lastModified: new Date(),
+        changeFrequency: 'daily',
+        priority: 0.7,
+      });
+    }
     for (const role of Object.keys(ROLES)) {
+      entries.push({
+        url: `${BASE}/roles/${role}`,
+        lastModified: new Date(),
+        changeFrequency: 'daily',
+        priority: 0.7,
+      });
       for (const city of TOP_CITIES) {
         entries.push({
           url: `${BASE}/roles/${role}/${city.slug}`,
