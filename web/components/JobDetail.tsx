@@ -6,6 +6,7 @@ import { techChips } from '../lib/chips';
 import { decodeHtmlEntities, postedLabel, shortDate, validSalary } from '../lib/format';
 import CompanyLogo from './CompanyLogo';
 import JobTags from './JobTags';
+import ApplyButton from './ApplyButton';
 
 const ALLOWED_TAGS = [
   'p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li',
@@ -38,14 +39,7 @@ export default function JobDetail({ job }: { job: Job }) {
           </p>
           <JobTags job={job} showPosted={false} />
         </div>
-        <a
-          className="apply-btn"
-          href={job.apply_url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Apply on {job.company}’s site →
-        </a>
+        <ApplyButton href={job.apply_url} company={job.company} position="top" />
       </div>
       {validSalary(job.salary_text) ? (
         <div className="pay-box">
@@ -86,14 +80,7 @@ export default function JobDetail({ job }: { job: Job }) {
         </p>
       )}
 
-      <a
-        className="apply-btn"
-        href={job.apply_url}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Apply on {job.company}’s site →
-      </a>
+      <ApplyButton href={job.apply_url} company={job.company} position="bottom" />
     </article>
   );
 }
