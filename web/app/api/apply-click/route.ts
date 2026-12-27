@@ -6,6 +6,35 @@ import { query } from '../../../lib/db';
  * The Apply button beacons here; we log company/position/job to Neon.
  * No personal data: no IP, no user agent, no cookies.
  */
+/** Aggregate counts only (no personal data) for the weekly traffic report. */
+export async function GET() {
+  try {
+    const totals = await query<{ window: string; clicks: string }>(
+      `SELECT 'last7d' AS window, COUNT(*)::text AS clicks FROM apply_clicks
+        WHERE clicked_at >= now() - interval '7 days' AND company <> '__test__'
+       UNION ALL
+       SELECT 'prior7d', COUNT(*)::text FROM apply_clicks
+        WHERE clicked_at >= now() - interval '14 days'
+          AND clicked_at < now() - interval '7 days' AND company <> '__test__'
+       UNION ALL
+       SELECT 'all', COUNT(*)::text FROM apply_clicks WHERE company <> '__test__'`,
+    );
+    const byCompany = await query<{ company: string; clicks: string }>(
+      `SELECT company, COUNT(*)::text AS clicks FROM apply_clicks
+        WHERE clicked_at >= now() - interval '7 days' AND company <> '__test__'
+        GROUP BY company ORDER BY COUNT(*) DESC LIMIT 10`,
+    );
+    const byPosition = await query<{ position: string; clicks: string }>(
+      `SELECT position, COUNT(*)::text AS clicks FROM apply_clicks
+        WHERE clicked_at >= now() - interval '7 days' AND company <> '__test__'
+        GROUP BY position`,
+    );
+    return NextResponse.json({ totals, byCompany, byPosition });
+  } catch {
+    return NextResponse.json({ totals: [], byCompany: [], byPosition: [] });
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => ({}));
