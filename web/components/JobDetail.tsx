@@ -39,7 +39,7 @@ export default function JobDetail({ job }: { job: Job }) {
           </p>
           <JobTags job={job} showPosted={false} />
         </div>
-        <ApplyButton href={job.apply_url} company={job.company} position="top" />
+        <ApplyButton href={job.apply_url} company={job.company} position="top" jobSlug={job.slug} />
       </div>
       {validSalary(job.salary_text) ? (
         <div className="pay-box">
@@ -80,7 +80,7 @@ export default function JobDetail({ job }: { job: Job }) {
         </p>
       )}
 
-      <ApplyButton href={job.apply_url} company={job.company} position="bottom" />
+      <ApplyButton href={job.apply_url} company={job.company} position="bottom" jobSlug={job.slug} />
     </article>
   );
 }
