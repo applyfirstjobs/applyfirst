@@ -3,8 +3,9 @@ import { query } from '../../../lib/db';
 
 /**
  * Free Apply-click counter (Vercel custom events need a Pro plan).
- * The Apply button beacons here; we log company/position/job to Neon.
- * No personal data: no IP, no user agent, no cookies.
+ * The Apply button beacons here; we log company/position/job plus
+ * approximate city/region/country (from Vercel geo headers) to Neon.
+ * No IP address, no user agent, no cookies are stored.
  */
 /** Aggregate counts only (no personal data) for the weekly traffic report. */
 export async function GET() {
@@ -29,9 +30,24 @@ export async function GET() {
         WHERE clicked_at >= now() - interval '7 days' AND company <> '__test__'
         GROUP BY position`,
     );
-    return NextResponse.json({ totals, byCompany, byPosition });
+    const byLocation = await query<{
+      city: string;
+      region: string;
+      country: string;
+      clicks: string;
+    }>(
+      `SELECT city, region, country, COUNT(*)::text AS clicks FROM apply_clicks
+        WHERE clicked_at >= now() - interval '7 days' AND company <> '__test__'
+        GROUP BY city, region, country ORDER BY COUNT(*) DESC LIMIT 10`,
+    ).catch(() => []);
+    return NextResponse.json({ totals, byCompany, byPosition, byLocation });
   } catch {
-    return NextResponse.json({ totals: [], byCompany: [], byPosition: [] });
+    return NextResponse.json({
+      totals: [],
+      byCompany: [],
+      byPosition: [],
+      byLocation: [],
+    });
   }
 }
 
@@ -43,6 +59,12 @@ export async function POST(req: Request) {
     const jobSlug = String(body.jobSlug ?? '').slice(0, 200);
     if (!company) return NextResponse.json({ ok: false }, { status: 400 });
 
+    const city = decodeURIComponent(
+      req.headers.get('x-vercel-ip-city') ?? '',
+    ).slice(0, 80);
+    const region = (req.headers.get('x-vercel-ip-country-region') ?? '').slice(0, 40);
+    const country = (req.headers.get('x-vercel-ip-country') ?? '').slice(0, 8);
+
     await query(
       `CREATE TABLE IF NOT EXISTS apply_clicks (
          id BIGSERIAL PRIMARY KEY,
@@ -53,8 +75,15 @@ export async function POST(req: Request) {
        )`,
     );
     await query(
-      'INSERT INTO apply_clicks (company, position, job_slug) VALUES ($1, $2, $3)',
-      [company, position, jobSlug],
+      `ALTER TABLE apply_clicks
+         ADD COLUMN IF NOT EXISTS city TEXT NOT NULL DEFAULT '',
+         ADD COLUMN IF NOT EXISTS region TEXT NOT NULL DEFAULT '',
+         ADD COLUMN IF NOT EXISTS country TEXT NOT NULL DEFAULT ''`,
+    );
+    await query(
+      `INSERT INTO apply_clicks (company, position, job_slug, city, region, country)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [company, position, jobSlug, city, region, country],
     );
     return NextResponse.json({ ok: true });
   } catch {
